@@ -1,0 +1,173 @@
+==============================================================
+ ROB RUN (Kefir) - BAN / 403 SORUNU COZUM PAKETI
+ Acik kaynak - MIT - v1.3
+==============================================================
+
+BU PAKET NE YAPAR?
+------------------
+Rob Run oynarken 'Connection terminated by anti-cheat system.
+Signs of a possible safety violation have been detected.' hatasi
+(oyun log'unda Reason = 403) aliyorsaniz, bunun en yaygin sebebi
+bilgisayarda arka planda yuklu olan savunmasiz (BYOVD) kernel
+suruculeridir. EasyAntiCheat bu suruculeri 'yasakli arac' olarak
+gorur ve sizi oyundan atar. Bu paket:
+
+  1) Bu suruculeri tespit eder ve kaldirir (AC_TEMIZLIK.bat)
+  2) Oyun oncesi durumu kontrol eder (DURUM_KONTROL.bat)
+  3) Istege bagli olarak donanim kimliklerini (HWID) degistirir
+     (BASLAT.bat -> HWID_CHANGER.ps1)
+
+
+BU PAKET NE YAPMAZ?
+-------------------
+  - Banli bir hesabi AC MAZ. Ban hesap bazlidir, HWID degistirmek
+    hesabin banini kaldirmaz. Yeni hesap gerekir.
+  - Hile (cheat) icermez, hile tespitini engellemez.
+  - Disk seri numarasi, GPU UUID, CPU ID, TPM gibi donanima gomulu
+    kimlikleri degistirmez (surucu olmadan degistirilemezler).
+  - Windows'u bozmaz; DNS/proxy/ag adaptoru ayarlarina dokunmaz.
+  - ndisrd / WinpkFilter surucusunu SILMEZ (bazi sistemlerde
+    internet bu surucuye baglidir).
+
+
+DOSYA LISTESI
+-------------
+  AC_TEMIZLIK.bat    Sorunlu surucu/programlari kaldirir
+  DURUM_KONTROL.bat  Oyuna girmeden once durum kontrolu
+  GERI_AL.bat        Razer Cortex + Gigabyte GCC'yi geri acar
+  BASLAT.bat         HWID changer'i baslatir (yonetici)
+  HWID_CHANGER.ps1   HWID degistirme betigi (acik kaynak)
+  tools\             Opsiyonel araclar (asagiya bakin)
+  yedek\             Otomatik olusur - Razer autostart + HWID yedegi
+  OKU_BENI.txt       Bu dosya
+  LISANS.txt         MIT lisansi
+
+
+ONEMLI: ONCE CIKART
+-------------------
+ZIP'i acmadan icinden calistirmayin. Sag tik -> 'Tumunu ayikla'
+ile bir klasore cikarin, sonra calistirin. Aksi halde yedekler
+yazilamaz (betik bunu algilarsa yedekleri %TEMP% altina alir).
+
+
+ADIM ADIM KULLANIM
+------------------
+1) OYUNU TAMAMEN KAPATIN.
+
+2) AC_TEMIZLIK.bat -> cift tik -> UAC'de 'Evet'.
+   Yaptiklari:
+     - Razer Cortex'i kapatir, autostart degerini yedekleyip kaldirir
+       (cpuz165 surucusunu Razer Cortex yukluyor)
+     - Gigabyte Control Center'i kapatir
+     - GoodbyeDPI / WinDivert / winws gibi DPI araclarini kapatir
+     - cpuz165, cpuz162, uiomap, gdrv3, iqvw64e, RTCore64, MSIO,
+       NTIOLib, CorsairLLAccess, WinRing0, inpoutx64, AsIO3, CtiIo64
+       gibi savunmasiz suruculeri durdurup siler
+     - Sonunda tek tek kontrol eder; sorun varsa 'RISK VAR - N adet'
+       der ve yeniden baslatma onerir.
+
+3) DURUM_KONTROL.bat -> 'SONUC: TEMIZ' gormelisin.
+   'RISK VAR' ise bilgisayari yeniden baslatip tekrar dene.
+
+4) (Istege bagli) HWID degistirmek icin BASLAT.bat calistirin.
+   Menuden [1] secin. Bittikten sonra BILGISAYARI YENIDEN BASLATIN;
+   SMBIOS degerleri ancak o zaman gorunur.
+   Eski degerlere donmek icin [3] secenegi vardir.
+
+5) Oyunu acin. Oyuna girerken baska program calistirmayin.
+
+
+OPSIYONEL ARACLAR (tools klasoru)
+---------------------------------
+SMBIOS ve volume-seri islemleri icin iki harici arac gerekir.
+Bunlar pakete DAHIL DEGILDIR (telif/lisans).
+
+  tools\amidewin\AMIDEWINx64.EXE   -> SMBIOS (UUID, seri no) yazma
+  tools\volumeid\Volumeid64.exe    -> Disk volume seri numarasi
+
+Araclar yoksa betik yine calisir; sadece registry + MAC kismini
+degistirir ve eksik kisimlari 'atlandi' diye bildirir.
+
+VolumeID (Microsoft Sysinternals) resmi indirme:
+  https://learn.microsoft.com/sysinternals/downloads/volumeid
+
+AMIDEWIN, anakart ureticisinin BIOS paketlerinde bulunur.
+Kendi sorumlulugunuzda edinin.
+
+
+SIK SORULAN SORULAR
+-------------------
+S: Virus var mi?
+   Tum dosyalar duz metindir (.bat, .ps1, .txt). Icinde derlenmis
+   exe/dll YOKTUR. Not defteriyle acip satir satir okuyabilirsiniz.
+   VirusTotal sonucu ve SHA256 dogrulamasi forum konusundadir.
+
+S: Calistirirken Windows/Defender uyariyor?
+   Betik yonetici hakki istedigi icin SmartScreen uyarabilir.
+   'Daha fazla bilgi' -> 'Yine de calistir' deyin. Dilerseniz
+   once dosyalari Not Defteri'nde inceleyin.
+
+S: Neden 403 aliyordum?
+   Oyun log'unda 'Reason = 403' = SecurityViolation. EAC, yuklu
+   olan savunmasiz suruculeri (Razer Cortex'in cpuz165'i, DPI
+   araclarinin WinDivert'i vb.) yasakli arac olarak goruyor.
+
+S: HWID degistirmek zorunlu mu?
+   Hayir. 403 sorunu suruculerden kaynaklaniyor. HWID degisimi
+   sadece donanim bazli ban yediyseniz veya yeni kimlik
+   istiyorsaniz gereklidir.
+
+S: MAC degisince internet gider mi?
+   Betik MAC'i degistirdikten sonra interneti test eder; gelmezse
+   otomatik olarak eski MAC'e doner. Yine de risk sifir degil.
+   [2] secenegi ag kartina hic dokunmaz.
+
+S: Geri nasil alirim?
+   HWID_CHANGER menuden [3]. Yedekler 'yedek' klasorunde
+   (son_yedek.json / ilk_yedek.json).
+   Razer Cortex/GCC icin GERI_AL.bat.
+
+S: ndisrd surucusunu neden silmiyorsunuz?
+   Bazi sistemlerde (ozellikle WinpkFilter/DPI kullananlarda)
+   internet bu surucuye bagli. Durdurulursa ag gidebilir.
+   Gerekirse elle kaldirin: sc stop ndisrd + sc delete ndisrd
+   (RISKLI - internet gidebilir).
+
+
+NOTLAR / SINIRLAR
+-----------------
+  - Gigabyte anakartlarda SMBIOS UUID yazimi bazen ilk baytlari
+    karisik yazabiliyor. Deger degisir ama fabrika formatina
+    benzemeyebilir.
+  - Bazi anakartlarda AMI surucusu acilista bir kez yuklenir;
+    ikinci denemede 'Unable to load driver' hatasi alirsaniz
+    yeniden baslatip tekrar deneyin.
+  - Razer Cortex/GCC kapaliyken fan-RGB egrileri calismaz.
+    Isiniz bitince GERI_AL.bat ile geri acin; oyun oynarken
+    tekrar AC_TEMIZLIK.bat calistirin.
+  - Windows 11 24H2+ bazi suruculeri vulnerable-driver blocklist
+    nedeniyle zaten yuklemez.
+
+
+SURUM NOTLARI
+-------------
+  v1.3  - Razer autostart degeri artik silinmeden once yedekleniyor
+          (yedek\razer_run.txt) ve GERI_AL.bat oradan geri yukluyor
+        - DURUM_KONTROL ve AC_TEMIZLIK 'ndisrd'e dokunmadigini
+          acikca bildiriyor
+        - Surucu listesi genisletildi (iqvw64e, WinRing0, AsIO3,
+          CtiIo64, NPMxDrv vb.)
+        - Hata sayaci eklendi: 'RISK VAR - N adet'
+        - HWID_CHANGER: kasa seri numarasi coklu deger hatasi
+          duzeltildi, menu gecersiz secimde tekrar soruyor,
+          AMIDEWIN hatasi artik ekranda gorunuyor, salt okunur
+          klasorde yedekler %TEMP%'e aliniyor
+  v1.2  - Ilk paylasim surumu
+
+
+SORUMLULUK REDDI
+-----------------
+Bu araclar yalnizca kendi bilgisayarinizda, kendi sorumlulugunuzda
+kullanilmak uzere paylasilmistir. Oyunun/EAC'nin kurallarina aykiri
+olabilir; olusabilecek hesap/veri kaybindan kullanici sorumludur.
+MIT lisansi: LISANS.txt.

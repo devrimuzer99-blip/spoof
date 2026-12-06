@@ -1,0 +1,31 @@
+C4 Guard sunucusu - hizli kurulum
+=================================
+
+1) Once bagimliliklari kur (express hatasi bunun icin):
+   cd C:\Users\C4\Desktop\spoof\5_src_spoofer\guard-server
+   npm install
+
+2) Admin sifresi DEGISKEN ADI her zaman GUARD_ADMIN_TOKEN olmali:
+
+   YANLIS (yaptigin gibi):
+   set k8Fp2mNqR7xL4vW9sT1uY6zA3bC0dE5fG8ht=29206
+
+   DOGRU:
+   set GUARD_ADMIN_TOKEN=k8Fp2mNqR7xL4vW9sT1uY6zA3bC0dE5fG8hJ
+
+   Token = esit isaretinin SAGINDAKI uzun metin.
+   Sol taraf SABIT: GUARD_ADMIN_TOKEN
+
+3) Baslat:
+   npm start
+   veya
+   start.bat
+
+4) Panel (PORT 4789 - sadece 127.0.0.1 YETMEZ):
+   http://127.0.0.1:4789/admin/
+
+   ERR_CONNECTION_REFUSED = sunucu kapali veya npm install yapilmamis.
+   CMD acik kalsin; npm start calisirken pencereyi kapatma.
+   Admin API token kutusuna, GUARD_ADMIN_TOKEN ile AYNI metni yapistir.
+
+Varsayilan lisans suresi: 3 gun.

@@ -1,0 +1,38 @@
+{
+  "next_id": 4,
+  "licenses": [
+    {
+      "id": 1,
+      "key_hash": "b0879ef2ed85f8e16c181fac37e0f1012858666e835d1cdbc7ff0301e2faa872",
+      "key_hint": "123-1BBA",
+      "hwid": "354017A461D40C3666F6C3A7A48DDD5BD539CB699EF78A7AB55ABB43DD704403",
+      "active": 1,
+      "expires_at": 1796825823,
+      "created_at": 1796566623,
+      "updated_at": 1796566639,
+      "note": ""
+    },
+    {
+      "id": 2,
+      "key_hash": "0dc0129a9980b30da836a4188adabdd89a402d8429e36b445830898c573a2856",
+      "key_hint": "45C-AF42",
+      "hwid": null,
+      "active": 1,
+      "expires_at": 1796825921,
+      "created_at": 1796566721,
+      "updated_at": 1796566721,
+      "note": ""
+    },
+    {
+      "id": 3,
+      "key_hash": "1b5a8d1d4d52bc38fa4936d74a17fbab05a7bfe67e42c23871091110262e796a",
+      "key_hint": "C41-870A",
+      "hwid": null,
+      "active": 1,
+      "expires_at": 1796998746,
+      "created_at": 1796566746,
+      "updated_at": 1796566746,
+      "note": ""
+    }
+  ]
+}

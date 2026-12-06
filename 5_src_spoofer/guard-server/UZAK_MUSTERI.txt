@@ -1,0 +1,38 @@
+Baska bilgisayarda "lisans sunucusuna ulasilamadi" hatasi
+=======================================================
+
+Neden:
+  C4 varsayilan olarak http://127.0.0.1:4789 kullanir.
+  127.0.0.1 = o anki bilgisayarin kendisi.
+  Arkadasinin PC'sinde SENIN sunucun yok -> baglanti reddedilir.
+
+Senin yapman gerekenler
+-----------------------
+
+A) Sunucu SENIN makinede veya VPS'te 7/24 acik kalsin:
+   cd guard-server
+   set GUARD_ADMIN_TOKEN=...
+   npm start
+
+B) Windows Guvenlik Duvari: gelen TCP 4789 izni (veya VPS'te cloud firewall).
+
+C) Ev internetindeysen: modemden 4789 port yonlendirme -> senin PC IP.
+   Daha iyi: VDS + domain + HTTPS (DEPLOY-VDS.md).
+
+D) Arkadasinin bilgisayarinda dosya olustur:
+
+   %ProgramData%\FeloniousSpoofer\guard.ini
+
+   Icerik (SENIN dis IP veya domain):
+   api_url=http://85.xxx.xxx.xxx:4789
+
+   veya derlemede varsayilan URL:
+   app\guard.h -> C4_GUARD_DEFAULT_API L"http://license.senin-domain.com"
+
+Test (arkadasin PC'sinden):
+   Tarayici: http://SENIN_IP:4789/api/v1/health
+   {"ok":true,...} gelmeli. Gelmezse firewall/port sorunu.
+
+Gecici test (ngrok):
+   ngrok http 4789
+   guard.ini -> api_url=https://xxxx.ngrok-free.app

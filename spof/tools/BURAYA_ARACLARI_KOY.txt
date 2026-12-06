@@ -1,0 +1,1 @@
+﻿tools\amidewin\AMIDEWINx64.EXE  - SMBIOS yazimi icin (zorunlu, istege bagli)

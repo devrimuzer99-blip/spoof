@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>C4 Guard — License panel</title>
+  <style>
+    :root {
+      --bg: #050506;
+      --surface: #140c09;
+      --line: #3a2418;
+      --gold: #e8b45a;
+      --orange: #ff5a00;
+      --ink: #f5e9dc;
+      --mute: #cdb9a8;
+      --err: #ff4655;
+      --ok: #5ddb7a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: radial-gradient(ellipse 120% 80% at 50% -20%, #2a1508, var(--bg));
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    header {
+      padding: 24px 32px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    h1 { margin: 0; font-size: 1.35rem; font-weight: 600; letter-spacing: 0.04em; }
+    h1 span { color: var(--gold); }
+    main { max-width: 1100px; margin: 0 auto; padding: 28px 24px 48px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px 22px;
+      margin-bottom: 20px;
+    }
+    label { display: block; font-size: 0.78rem; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--mute); margin-bottom: 6px; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #0a0706;
+      color: var(--ink);
+      font-size: 0.95rem;
+    }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      letter-spacing: 0.03em;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--orange), #c44a00); color: #fff; }
+    .btn-ghost { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+    .btn-danger { background: var(--err); color: #fff; }
+  .btn-sm { padding: 6px 10px; font-size: 0.75rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+    th { color: var(--mute); font-weight: 500; font-size: 0.75rem; text-transform: uppercase; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .badge-ok { background: rgba(93,219,122,0.15); color: var(--ok); }
+    .badge-off { background: rgba(255,70,85,0.15); color: var(--err); }
+    .badge-warn { background: rgba(232,180,90,0.15); color: var(--gold); }
+    .key-created { font-family: ui-monospace, monospace; color: var(--gold); word-break: break-all; }
+    #toast { position: fixed; bottom: 24px; right: 24px; padding: 12px 18px; border-radius: 8px;
+      background: var(--surface); border: 1px solid var(--line); display: none; max-width: 360px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1><span>C4</span> Guard — License panel</h1>
+    <div id="health" style="font-size:0.85rem;color:var(--mute)"></div>
+  </header>
+  <main>
+    <div class="card">
+      <div class="row">
+        <div>
+          <label>Admin API token</label>
+          <input id="token" type="password" placeholder="GUARD_ADMIN_TOKEN" autocomplete="current-password" />
+        </div>
+        <div style="display:flex;align-items:flex-end">
+          <button class="btn-ghost" type="button" id="saveToken">Save token</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 16px;font-size:1rem">Create license</h2>
+      <div class="row">
+        <div>
+          <label>Duration (days)</label>
+          <input id="days" type="number" value="3" min="1" />
+        </div>
+        <div>
+          <label>Custom key (optional)</label>
+          <input id="customKey" placeholder="C4-XXXX-XXXX-XXXX-XXXX" />
+        </div>
+        <div>
+          <label>Note</label>
+          <input id="note" placeholder="Customer name, order id…" />
+        </div>
+      </div>
+      <p style="margin:16px 0 12px" id="createdKey"></p>
+      <button class="btn-primary" type="button" id="createBtn">Create license</button>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h2 style="margin:0;font-size:1rem">All licenses</h2>
+        <button class="btn-ghost btn-sm" type="button" id="refreshBtn">Refresh</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Hint</th>
+              <th>HWID</th>
+              <th>Expires</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+  <div id="toast"></div>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const toast = (msg) => {
+      const el = $('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 4000);
+    };
+    const token = () => localStorage.getItem('c4_guard_token') || '';
+    const headers = () => ({
+      'Content-Type': 'application/json',
+      Authorization: 'Bearer ' + token(),
+    });
+    const api = async (path, opts = {}) => {
+      const res = await fetch(path, { ...opts, headers: { ...headers(), ...(opts.headers || {}) } });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || res.statusText);
+      return body;
+    };
+    const fmtDate = (unix) => new Date(unix * 1000).toLocaleString();
+    const statusBadge = (lic) => {
+      if (!lic.active) return '<span class="badge badge-off">Disabled</span>';
+      if (lic.expired) return '<span class="badge badge-warn">Expired</span>';
+      return '<span class="badge badge-ok">Active</span>';
+    };
+    const render = (list) => {
+      $('rows').innerHTML = list.map((lic) => `
+        <tr>
+          <td>${lic.id}</td>
+          <td>…${lic.key_hint}</td>
+          <td title="${lic.hwid || ''}">${lic.hwid ? lic.hwid.slice(0, 12) + '…' : '—'}</td>
+          <td>${fmtDate(lic.expires_at)}</td>
+          <td>${statusBadge(lic)}</td>
+          <td class="actions">
+            <button class="btn-ghost btn-sm" data-act="add_days" data-id="${lic.id}">+7d</button>
+            <button class="btn-ghost btn-sm" data-act="reset_hwid" data-id="${lic.id}">Reset HWID</button>
+            <button class="btn-ghost btn-sm" data-act="transfer" data-id="${lic.id}">Set HWID</button>
+            <button class="btn-ghost btn-sm" data-act="${lic.active ? 'disable' : 'enable'}" data-id="${lic.id}">${lic.active ? 'Disable' : 'Enable'}</button>
+            <button class="btn-danger btn-sm" data-act="delete" data-id="${lic.id}">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    };
+    const load = async () => {
+      const data = await api('/admin/api/licenses');
+      render(data.licenses || []);
+    };
+    $('saveToken').onclick = () => {
+      localStorage.setItem('c4_guard_token', $('token').value.trim());
+      toast('Token saved in this browser.');
+      load().catch((e) => toast(e.message));
+    };
+    $('token').value = token();
+    $('refreshBtn').onclick = () => load().catch((e) => toast(e.message));
+    $('createBtn').onclick = async () => {
+      const body = {
+        days: Number($('days').value) || 3,
+        note: $('note').value,
+        key: $('customKey').value || undefined,
+      };
+      const data = await api('/admin/api/licenses', { method: 'POST', body: JSON.stringify(body) });
+      $('createdKey').innerHTML = 'New key: <span class="key-created">' + data.key + '</span>';
+      toast('License created.');
+      load();
+    };
+    $('rows').addEventListener('click', async (ev) => {
+      const btn = ev.target.closest('button[data-act]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const act = btn.dataset.act;
+      try {
+        if (act === 'delete') {
+          if (!confirm('Delete license #' + id + '?')) return;
+          await api('/admin/api/licenses/' + id, { method: 'DELETE' });
+        } else if (act === 'transfer') {
+          const hwid = prompt('Paste target HWID (64 hex):');
+          if (!hwid) return;
+          await api('/admin/api/licenses/' + id, { method: 'PATCH', body: JSON.stringify({ action: 'transfer', hwid }) });
+        } else if (act === 'add_days') {
+          await api('/admin/api/licenses/' + id, { method: 'PATCH', body: JSON.stringify({ action: 'add_days', days: 7 }) });
+        } else {
+          await api('/admin/api/licenses/' + id, { method: 'PATCH', body: JSON.stringify({ action: act }) });
+        }
+        toast('Updated.');
+        load();
+      } catch (e) {
+        toast(e.message);
+      }
+    });
+    if (token()) load().catch(() => {});
+  </script>
+</body>
+</html>

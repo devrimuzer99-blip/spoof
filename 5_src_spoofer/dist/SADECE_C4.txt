@@ -1,0 +1,19 @@
+Diger bilgisayarlara tasima
+===========================
+
+Tek dosya yeterli: C4.exe
+
+Mapper (kdmapper) ve felonious.sys C4.exe icine gomuludur.
+Apply sirasinda otomatik olarak su klasore cikarilir:
+  %ProgramData%\FeloniousSpoofer\runtime\
+
+Ayri kdmapper kurulumu veya mapper\build klasoru GEREKMEZ.
+
+Istege bagli (aynı klasorde):
+  APPLY_FIX.bat   - probe-ci + apply (yonetici)
+  TEST_MAPPER.bat - sadece probe-ci (yonetici)
+
+Komut satiri:
+  C4.exe probe-ci
+  C4.exe selftest
+  C4.exe apply --yes ...
